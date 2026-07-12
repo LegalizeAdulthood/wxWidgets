@@ -1172,4 +1172,24 @@ TEST_CASE_METHOD(RichTextCtrlTestCase, "RichTextCtrl::TableXMLMissingCells",
     m_rich->LayoutContent();
 }
 
+TEST_CASE_METHOD(RichTextCtrlTestCase, "RichTextCtrl::ReparentRefresh",
+                 "[richtextctrl]")
+{
+#ifdef __WXMSW__
+    wxWindow* const oldParent = wxTheApp->GetTopWindow();
+    std::unique_ptr<wxWindow> newParent =
+        make_unique<wxWindow>(oldParent, wxID_ANY);
+    std::unique_ptr<RefreshCountingRichTextCtrl> rich =
+        make_unique<RefreshCountingRichTextCtrl>(oldParent);
+
+    rich->SetValue("red blue");
+    rich->SetStyle(0, 2, wxTextAttr(*wxRED));
+    rich->SetStyle(4, 7, wxTextAttr(*wxBLUE));
+    rich->ResetRefreshCount();
+
+    REQUIRE( rich->Reparent(newParent.get()) );
+    CHECK( rich->GetRefreshCount() > 0 );
+#endif // __WXMSW__
+}
+
 #endif //wxUSE_RICHTEXT
